@@ -1,0 +1,40 @@
+From 2d1ca3211ceac9b7358bc736e8bec0d4da08109c Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:05:40 +0700
+Subject: [PATCH 5/6] Step 9: Session Replay masking level Safe
+
+---
+ .../google/samples/apps/sunflower/MainApplication.kt   | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+index a7dcacf..82769de 100644
+--- a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
++++ b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+@@ -19,6 +19,9 @@ package com.google.samples.apps.sunflower
+ import android.app.Application
+ import androidx.work.Configuration
+ import com.dynatrace.android.agent.Dynatrace
++import com.dynatrace.android.api.Configuration as ReplayConfiguration
++import com.dynatrace.android.api.DynatraceSessionReplay
++import com.dynatrace.android.api.privacy.MaskingConfiguration
+ import com.dynatrace.android.agent.conf.DataCollectionLevel
+ import com.dynatrace.android.agent.conf.UserPrivacyOptions
+ import dagger.hilt.android.HiltAndroidApp
+@@ -32,6 +35,13 @@ class MainApplication : Application(), Configuration.Provider {
+ 
+     override fun onCreate() {
+         super.onCreate()
++        // Session Replay masking: Safest (default) masks all text and images.
++        // Safe masks only input fields, so the replay shows the real plant screens.
++        DynatraceSessionReplay.setConfiguration(
++            ReplayConfiguration.Builder()
++                .withMaskingConfiguration(MaskingConfiguration.Safe())
++                .build()
++        )
+         // Lab only: a real app asks the user first (privacy screen) and applies their choice.
+         Dynatrace.applyUserPrivacyOptions(
+             UserPrivacyOptions.builder()
+-- 
+2.54.0 (Apple Git-157)
+

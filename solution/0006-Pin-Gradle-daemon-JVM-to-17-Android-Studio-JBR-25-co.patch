@@ -1,0 +1,21 @@
+From bce34e89b34ffe74f0aa6c12283f8a73289c6ceb Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:15:30 +0700
+Subject: [PATCH 6/6] Pin Gradle daemon JVM to 17 (Android Studio JBR 25
+ compat)
+
+---
+ gradle/gradle-daemon-jvm.properties | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 gradle/gradle-daemon-jvm.properties
+
+diff --git a/gradle/gradle-daemon-jvm.properties b/gradle/gradle-daemon-jvm.properties
+new file mode 100644
+index 0000000..6e80e42
+--- /dev/null
++++ b/gradle/gradle-daemon-jvm.properties
+@@ -0,0 +1 @@
++toolchainVersion=17
+-- 
+2.54.0 (Apple Git-157)
+

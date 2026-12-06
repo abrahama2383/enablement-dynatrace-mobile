@@ -1,0 +1,25 @@
+From 0e1a6667c3243f437febefe591c316a7c533cafc Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:37:15 +0700
+Subject: [PATCH] Step 7b: tag the user with identifyUser
+
+---
+ .../java/com/google/samples/apps/sunflower/MainApplication.kt  | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+index 82769de..c00f156 100644
+--- a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
++++ b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+@@ -50,5 +50,8 @@ class MainApplication : Application(), Configuration.Provider {
+                 .withScreenRecordOptedIn(true)
+                 .build()
+         )
++        // Lab only: Sunflower has no login. A real app calls identifyUser() right after login,
++        // with an internal ID instead of an e-mail address or name.
++        Dynatrace.identifyUser("sunflower-lab-user-01")
+     }
+ }
+-- 
+2.54.0 (Apple Git-157)
+

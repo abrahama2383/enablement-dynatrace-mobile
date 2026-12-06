@@ -1,0 +1,211 @@
+From 5cf9b974e95a1abb13e323c79bc1c8ab90eb43d1 Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 13:59:45 +0700
+Subject: [PATCH 1/6] Modernize toolchain + Dynatrace instrumentation (wizard
+ config, privacy opt-in)
+
+---
+ app/build.gradle                              | 12 ++++---
+ app/src/main/AndroidManifest.xml              |  3 +-
+ .../samples/apps/sunflower/MainApplication.kt | 15 ++++++++
+ build.gradle                                  | 34 ++++++++++++++-----
+ gradle.properties                             |  2 ++
+ gradle/wrapper/gradle-wrapper.properties      |  2 +-
+ settings.gradle                               |  2 +-
+ 7 files changed, 53 insertions(+), 17 deletions(-)
+
+diff --git a/app/build.gradle b/app/build.gradle
+index f0a71ca..0a8082f 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -21,9 +21,11 @@ apply plugin: 'dagger.hilt.android.plugin'
+ apply plugin: 'androidx.navigation.safeargs.kotlin'
+ 
+ android {
++    namespace 'com.google.samples.apps.sunflower'
+     compileSdkVersion rootProject.compileSdkVersion
+     buildFeatures {
+         dataBinding true
++        buildConfig true
+     }
+     defaultConfig {
+         applicationId "com.google.samples.apps.sunflower"
+@@ -56,17 +58,17 @@ android {
+         }
+     }
+     compileOptions {
+-        sourceCompatibility JavaVersion.VERSION_1_8
+-        targetCompatibility JavaVersion.VERSION_1_8
++        sourceCompatibility JavaVersion.VERSION_17
++        targetCompatibility JavaVersion.VERSION_17
+     }
+ 
+     kotlinOptions {
+         // work-runtime-ktx 2.1.0 and above now requires Java 8
+-        jvmTarget = "1.8"
++        jvmTarget = "17"
+ 
+         // Enable Coroutines and Flow APIs
+-        freeCompilerArgs += "-Xopt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
+-        freeCompilerArgs += "-Xopt-in=kotlinx.coroutines.FlowPreview"
++        freeCompilerArgs += "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
++        freeCompilerArgs += "-opt-in=kotlinx.coroutines.FlowPreview"
+     }
+     packagingOptions {
+         // Multiple dependency bring these files in. Exclude them to enable
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index fc54721..e3df534 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -16,8 +16,7 @@
+   -->
+ 
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:tools="http://schemas.android.com/tools"
+-    package="com.google.samples.apps.sunflower">
++    xmlns:tools="http://schemas.android.com/tools">
+ 
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+diff --git a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+index 159512d..a7dcacf 100644
+--- a/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
++++ b/app/src/main/java/com/google/samples/apps/sunflower/MainApplication.kt
+@@ -18,6 +18,9 @@ package com.google.samples.apps.sunflower
+ 
+ import android.app.Application
+ import androidx.work.Configuration
++import com.dynatrace.android.agent.Dynatrace
++import com.dynatrace.android.agent.conf.DataCollectionLevel
++import com.dynatrace.android.agent.conf.UserPrivacyOptions
+ import dagger.hilt.android.HiltAndroidApp
+ 
+ @HiltAndroidApp
+@@ -26,4 +29,16 @@ class MainApplication : Application(), Configuration.Provider {
+                 Configuration.Builder()
+                         .setMinimumLoggingLevel(if (BuildConfig.DEBUG) android.util.Log.DEBUG else android.util.Log.ERROR)
+                         .build()
++
++    override fun onCreate() {
++        super.onCreate()
++        // Lab only: a real app asks the user first (privacy screen) and applies their choice.
++        Dynatrace.applyUserPrivacyOptions(
++            UserPrivacyOptions.builder()
++                .withDataCollectionLevel(DataCollectionLevel.USER_BEHAVIOR)
++                .withCrashReportingOptedIn(true)
++                .withScreenRecordOptedIn(true)
++                .build()
++        )
++    }
+ }
+diff --git a/build.gradle b/build.gradle
+index 9482718..8d0c3ba 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -18,9 +18,9 @@ buildscript {
+     // Define versions in a single place
+     ext {
+         // Sdk and tools
+-        compileSdkVersion = 31
+-        minSdkVersion = 21
+-        targetSdkVersion = 31
++        compileSdkVersion = 35
++        minSdkVersion = 23
++        targetSdkVersion = 34
+ 
+         // App dependencies
+         appCompatVersion = '1.4.1'
+@@ -30,20 +30,20 @@ buildscript {
+         espressoVersion = '3.4.0'
+         fragmentVersion = '1.4.1'
+         glideVersion = '4.13.1'
+-        gradleVersion = '7.2.0'
++        gradleVersion = '8.7.3'
+         gsonVersion = '2.9.0'
+-        hiltVersion = '2.41'
++        hiltVersion = '2.57.1'
+         junitVersion = '4.13.2'
+-        kotlinVersion = '1.6.21'
++        kotlinVersion = '2.2.10'
+         ktlintVersion = '0.40.0'
+         ktxVersion = '1.7.0'
+         lifecycleVersion = '2.4.1'
+         materialVersion = '1.5.0'
+-        navigationVersion = '2.4.1'
++        navigationVersion = '2.7.7'
+         okhttpLoggingVersion = '4.9.3'
+         pagingVersion = '3.1.1'
+         retrofitVersion = '2.9.0'
+-        roomVersion = '2.4.2'
++        roomVersion = '2.8.4'
+         runnerVersion = '1.0.1'
+         truthVersion = '1.1.3'
+         testExtJunit = '1.1.3'
+@@ -67,6 +67,7 @@ buildscript {
+         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+         classpath "androidx.navigation:navigation-safe-args-gradle-plugin:$navigationVersion"
+         classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltVersion"
++        classpath 'com.dynatrace.tools.android:gradle-plugin:8.+'
+     }
+ }
+ 
+@@ -87,3 +88,20 @@ spotless {
+         ktlint(ktlintVersion).userData(['max_line_length': '100'])
+     }
+ }
++
++apply plugin: 'com.dynatrace.instrumentation'
++dynatrace {
++    configurations {
++        sampleConfig {
++            autoStart {
++                applicationId '<YOUR_APPLICATION_ID>'
++                beaconUrl '<YOUR_BEACON_URL>'
++            }
++            userOptIn true
++            agentBehavior.startupLoadBalancing true
++            agentBehavior.startupWithGrailEnabled true
++            sessionReplay.enabled true
++            debug.agentLogging true
++        }
++    }
++}
+diff --git a/gradle.properties b/gradle.properties
+index c8e98a2..0945b49 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -27,6 +27,8 @@
+ # The setting is particularly useful for tweaking memory settings.
+ android.enableJetifier=true
+ android.useAndroidX=true
++android.nonTransitiveRClass=false
++android.nonFinalResIds=false
+ org.gradle.jvmargs=-Xmx1536m
+ 
+ # When configured, Gradle will run in incubating parallel mode.
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 95a255e..456a2f1 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ #Tue Oct 13 20:23:10 PDT 2020
+ distributionBase=GRADLE_USER_HOME
+-distributionUrl=https\://services.gradle.org/distributions/gradle-7.4.2-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+ distributionPath=wrapper/dists
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+\ No newline at end of file
+diff --git a/settings.gradle b/settings.gradle
+index 44441aa..a63df43 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -15,4 +15,4 @@
+  */
+ 
+ include ':app'
+-include ':macrobenchmark'
++// include ':macrobenchmark'  // not needed for the lab
+-- 
+2.54.0 (Apple Git-157)
+

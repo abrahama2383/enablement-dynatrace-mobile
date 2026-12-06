@@ -1,0 +1,27 @@
+From 2a230ba7e23bd196a29a654bffdd76f64141c8dd Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:00:02 +0700
+Subject: [PATCH 3/6] Step 7: custom action on toolbar back
+
+---
+ .../com/google/samples/apps/sunflower/PlantDetailFragment.kt   | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/app/src/main/java/com/google/samples/apps/sunflower/PlantDetailFragment.kt b/app/src/main/java/com/google/samples/apps/sunflower/PlantDetailFragment.kt
+index 792af36..05be0ed 100644
+--- a/app/src/main/java/com/google/samples/apps/sunflower/PlantDetailFragment.kt
++++ b/app/src/main/java/com/google/samples/apps/sunflower/PlantDetailFragment.kt
+@@ -96,7 +96,10 @@ class PlantDetailFragment : Fragment() {
+             )
+ 
+             toolbar.setNavigationOnClickListener { view ->
++                val action = Dynatrace.enterAction("Touch on Button Back")
++                action.reportValue("plant", plantDetailViewModel.plant.value?.name ?: "unknown")
+                 view.findNavController().navigateUp()
++                action.leaveAction()
+             }
+ 
+             toolbar.setOnMenuItemClickListener { item ->
+-- 
+2.54.0 (Apple Git-157)
+

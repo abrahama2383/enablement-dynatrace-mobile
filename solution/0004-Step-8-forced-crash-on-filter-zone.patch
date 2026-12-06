@@ -1,0 +1,26 @@
+From abd94e3ea5faeb6d5c7f1a992101602f0b16d0ff Mon Sep 17 00:00:00 2001
+From: abraham anugrah <54069279+abrahama2383@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:00:02 +0700
+Subject: [PATCH 4/6] Step 8: forced crash on filter zone
+
+---
+ .../com/google/samples/apps/sunflower/PlantListFragment.kt     | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/com/google/samples/apps/sunflower/PlantListFragment.kt b/app/src/main/java/com/google/samples/apps/sunflower/PlantListFragment.kt
+index dbb1b45..4bc5b8e 100644
+--- a/app/src/main/java/com/google/samples/apps/sunflower/PlantListFragment.kt
++++ b/app/src/main/java/com/google/samples/apps/sunflower/PlantListFragment.kt
+@@ -58,7 +58,8 @@ class PlantListFragment : Fragment() {
+     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+         return when (item.itemId) {
+             R.id.filter_zone -> {
+-                updateData()
++                // Lab only: force a crash to see crash reporting + Session Replay on crashes
++                throw RuntimeException("Sunflower lab crash: filter zone tapped")
+                 true
+             }
+             else -> super.onOptionsItemSelected(item)
+-- 
+2.54.0 (Apple Git-157)
+
